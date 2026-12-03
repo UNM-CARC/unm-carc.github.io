@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+* **Day/night theme**: Moved the theme toggle out of the navigation bar to the upper-right corner of the masthead, as a labelled **Night** / **Day** button. The site now follows the browser's light or dark setting again. A click on the toggle overrides that setting only until the browser setting next changes, and an earlier saved choice no longer pins the site to one theme. The theme is applied before the page draws, so pages no longer flash the wrong colors.
+
 * **Homepage**: Rebuilt the Route 66 hero as a live 3D scene in WebGPU (three.js, with automatic WebGL2 fallback). It has the neon CARC sign, a sky with one star for every CPU core, mesas modelled on Enchanted Mesa, junipers, and Lobo and Sparky's turquoise 1959 Cadillac Eldorado sliding into a broadside stop and turning around. Daytime follows the seasons. The scene loads after the page, follows the day/night toggle, pauses off screen, and has Pause and season buttons. Visitors who save data, or whose browsers lack WebGPU and WebGL2, keep the existing SVG hero.
 
 ## 2026-11-18
