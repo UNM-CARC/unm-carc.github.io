@@ -28,6 +28,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Pacifico&display=swap">
+<!-- three.js for the WebGPU hero (pinned; loaded on demand by the module at the end of the page) -->
+<script type="importmap">
+{"imports":{
+  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+}}
+</script>
 <link rel="stylesheet" href="assets/news-ticker.css?v=20261028">
 <script defer src="assets/news-ticker.js?v=20261028"></script>
 <style>
@@ -263,8 +271,22 @@ html[data-theme="dark"] #nav .carc-search-submit:hover, html[data-theme="dark"] 
 /* UNM dept footer: neutralize the scraped fixed-width table (mobile overflow) */
 #footer table { width: 100% !important; height: auto !important; }
 #footer td { padding-right: 1em; }
+/* ---- WebGPU hero: replaces the SVG scene once three.js is running ---- */
+.gg-gpu { display: none; }
+.gg-hero.gg-gpu-on .gg-gpu { display: block; position: relative; width: 100%; height: 74vh; min-height: 540px; background: var(--night); }
+body.gg-daybody .gg-hero.gg-gpu-on .gg-gpu { background: #cfe6dd; }
+.gg-gpu canvas { display: block; width: 100%; height: 100%; }
+.gg-hero.gg-gpu-on svg.gg-sky { display: none; }
+.gg-gpu-ctl { position: absolute; top: 14px; left: max(16px, env(safe-area-inset-left, 0px)); z-index: 3; display: flex; gap: 8px; }
+.gg-gpu-ctl[hidden], .gg-gpu-ctl button[hidden] { display: none; }
+.gg-gpu-ctl button { font: 600 14px/1 "Helvetica Neue", Arial, sans-serif; min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(10,13,22,.55); color: #fff; cursor: pointer; }
+.gg-gpu-ctl button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+body.gg-daybody .gg-gpu-ctl button { background: rgba(255,250,240,.85); color: #1d1a16; border-color: rgba(0,0,0,.2); }
+body.gg-daybody .gg-gpu-ctl button:focus-visible { outline-color: var(--turq); }
 @media (max-width: 900px) {
   .gg-headline { font-size: 1.9rem; }
+  .gg-hero.gg-gpu-on .gg-gpu { height: 52vh; min-height: 360px; }
   .gg-overlay { position: static; background: var(--night); padding: 1.4rem 0 2rem; }
   .gg-hero svg.gg-sky { height: 52vh; min-height: 360px; }
   .gg-panel { margin: 0 1rem; }
@@ -586,6 +608,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <use href="#def-bush" class="gg-bush" transform="translate(1564,678) scale(.9)"/>
     </g>
   </svg>
+  <div class="gg-gpu" id="gg-gpu" role="img" aria-label="Animated 3D scene: a neon CARC motel-style sign and an atom under a sky with one star for every CPU core, mesas and junipers along Route 66, and Lobo and Sparky sliding to a stop in a turquoise 1959 Cadillac."></div>
+  <div class="gg-gpu-ctl" id="gg-gpu-ctl" hidden>
+    <button type="button" id="gg-gpu-season" hidden>Winter</button>
+    <button type="button" id="gg-gpu-motion" aria-pressed="false">Pause</button>
+  </div>
   <div class="gg-overlay"><div class="container"><div class="gg-panel">
     <p class="gg-kicker">since 1994 on historic Route 66</p>
     <h2 class="gg-headline">Advanced computing for <span class="gg-hl">every researcher</span> in New Mexico</h2>
@@ -1029,6 +1056,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
   }
 })();
+</script>
+<!-- WebGPU hero: progressive enhancement over the SVG/D3 scene above. Loads after the page
+     has painted, skips visitors who ask to save data, and keeps the SVG if anything fails. -->
+<script type="module">
+const hero = document.querySelector(".gg-hero"), host = document.getElementById("gg-gpu"), ctl = document.getElementById("gg-gpu-ctl");
+const conn = navigator.connection;
+const lite = (conn && conn.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches;
+if (hero && host && ctl && !lite && ("gpu" in navigator || "WebGL2RenderingContext" in window)) {
+  const isDark = () => { const d = document.documentElement.getAttribute("data-theme"); return d ? d === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  const go = async () => {
+    try {
+      const {startHero} = await import("./assets/gg-hero-webgpu.js?v=20261203");
+      hero.classList.add("gg-gpu-on");
+      await startHero({hero, host, isDark, controls:{motion:document.getElementById("gg-gpu-motion"), season:document.getElementById("gg-gpu-season")}});
+      ctl.hidden = false;
+    } catch (e) {
+      hero.classList.remove("gg-gpu-on"); host.replaceChildren();
+      console.warn("CARC hero: keeping the SVG scene", e);
+    }
+  };
+  if (document.readyState === "complete") go(); else addEventListener("load", go, {once:true});
+}
 </script>
 </body>
 </html>
