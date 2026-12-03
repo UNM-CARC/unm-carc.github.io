@@ -1,5 +1,9 @@
 # Website update log
 
+## 2026-12-03
+
+* **Homepage**: Rebuilt the Route 66 hero as a live 3D scene in WebGPU (three.js, with automatic WebGL2 fallback). It has the neon CARC sign, a sky with one star for every CPU core, mesas modelled on Enchanted Mesa, junipers, and Lobo and Sparky's turquoise 1959 Cadillac Eldorado sliding into a broadside stop and turning around. Daytime follows the seasons. The scene loads after the page, follows the day/night toggle, pauses off screen, and has Pause and season buttons. Visitors who save data, or whose browsers lack WebGPU and WebGL2, keep the existing SVG hero.
+
 ## 2026-11-18
 
 * **Jobs**: Added [HPC Systems Specialist 2](jobs/hpc-systems-specialist-2.md) (requisition 38342) at the top of the Jobs page, with application details and a November 30 best-consideration date. Marked [Research Computing Facilitator](jobs/research-computing-facilitator.md) as **Filled** and removed its application links.
