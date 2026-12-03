@@ -225,6 +225,92 @@ PANEL = """<div id="unm_panel" class="hidden-xs hidden-sm"><div class="container
 <div class="col-sm-4"><aside><h1 class="padlock">LoboAlerts</h1><p><strong><a href="https://www.getrave.com/login/unm">Log into LoboAlerts now!</a></strong><br> <br> <a href="https://loboalerts.unm.edu/faq.html">LoboAlerts FAQ</a><a href="http://loboalerts.unm.edu"><br> More info about LoboAlerts</a></p><h1 class="padlock">Join The Pack</h1><ul class="list-inline"><li><a href="https://www.facebook.com/universityofnewmexico" title="UNM on Facebook"><span class="fa fa-facebook-square fa-2x"><span class="sr-only">UNM on Facebook</span></span></a></li><li><a href="https://instagram.com/uofnm" title="UNM on Instagram"><span class="fa fa-instagram fa-2x"><span class="sr-only">UNM on Instagram</span></span></a></li><li><a href="https://twitter.com/unm" title="UNM on Twitter"><span class="fa fa-twitter-square fa-2x"><span class="sr-only">UNM on Twitter</span></span></a></li><li><a href="https://www.youtube.com/user/unmlive" title="UNM on YouTube"><span class="fa fa-youtube-square fa-2x"><span class="sr-only">UNM on YouTube</span></span></a></li></ul><p>more at <a href="https://social.unm.edu">social.unm.edu</a></p></aside></div>
 </div></div></div>"""
 
+# --- Day/night theme (shared by the inner-page template and web/index.html) --
+# The site follows the browser's light/dark setting. A click on the toggle
+# overrides it, but only until that setting next changes: the override is
+# stored with the system theme it was made against and is dropped when they
+# no longer match. data-theme on <html> is always set (to "light" or "dark")
+# in <head>, so there is no flash of the wrong theme and every script can just
+# read the attribute; without JavaScript the toggle stays hidden and the CSS
+# prefers-color-scheme rules apply.
+
+THEME_HEAD = """<style>
+/* day/night toggle: far upper-right corner of the masthead */
+#carc-masthead { position: relative; }
+#carc-theme-btn { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); z-index: 2;
+  display: inline-flex; align-items: center; padding: .42em .9em .42em .65em; margin: 0;
+  border: 2px solid #ba0c2f; border-radius: 999px; background: #fff; color: #ba0c2f;
+  font: 700 14px/1 "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .04em;
+  text-transform: uppercase; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.14);
+  transition: background-color .15s, color .15s; }
+#carc-theme-btn:hover, #carc-theme-btn:focus-visible { background: #ba0c2f; color: #fff; }
+#carc-theme-btn:focus-visible { outline: 3px solid rgba(186,12,47,.4); outline-offset: 2px; }
+#carc-theme-btn svg { width: 20px; height: 20px; flex: none; }
+#carc-theme-btn .carc-theme-night, #carc-theme-btn .carc-theme-day { display: inline-flex; align-items: center; gap: .45em; }
+#carc-theme-btn .carc-theme-day { display: none; }
+html[data-theme="dark"] #carc-theme-btn { border-color: #ffd166; background: #1c1f28; color: #ffd166; box-shadow: 0 0 10px rgba(255,209,102,.25); }
+html[data-theme="dark"] #carc-theme-btn:hover, html[data-theme="dark"] #carc-theme-btn:focus-visible { background: #ffd166; color: #10131a; }
+html[data-theme="dark"] #carc-theme-btn:focus-visible { outline-color: rgba(255,209,102,.5); }
+html[data-theme="dark"] #carc-theme-btn .carc-theme-night { display: none; }
+html[data-theme="dark"] #carc-theme-btn .carc-theme-day { display: inline-flex; }
+html:not([data-theme]) #carc-theme-btn { display: none; }
+@media (max-width: 600px) {
+  #carc-theme-btn { right: 10px; padding: .45em; }
+  #carc-theme-btn .carc-theme-text { display: none; }
+  #carc-masthead .carc-lockup img { max-width: calc(100% - 52px); }
+}
+@media (prefers-reduced-motion: reduce) { #carc-theme-btn { transition: none; } }
+</style>
+<script>
+(function () {
+  var K = "carc-theme", S = "carc-theme-sys", root = document.documentElement,
+      mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function sys() { return mq && mq.matches ? "dark" : "light"; }
+  function forget() { try { localStorage.removeItem(K); localStorage.removeItem(S); } catch (e) {} }
+  function apply() {
+    var t = null;
+    try {
+      t = localStorage.getItem(K);
+      if (t && localStorage.getItem(S) !== sys()) { forget(); t = null; }
+    } catch (e) {}
+    root.setAttribute("data-theme", t === "dark" || t === "light" ? t : sys());
+  }
+  apply();
+  if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+  else if (mq && mq.addListener) mq.addListener(apply);
+  window.carcSetTheme = function (t) {
+    if (t === sys()) forget();
+    else { try { localStorage.setItem(K, t); localStorage.setItem(S, sys()); } catch (e) {} }
+    root.setAttribute("data-theme", t);
+  };
+})();
+</script>"""
+
+THEME_BUTTON = ('<button id="carc-theme-btn" type="button" aria-label="Switch to night theme" title="Switch to night theme">'
+    '<span class="carc-theme-night"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+    '<span class="carc-theme-text">Night</span></span>'
+    '<span class="carc-theme-day"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/>'
+    '<path d="M12 1.5V4M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/>'
+    '</svg><span class="carc-theme-text">Day</span></span></button>')
+
+THEME_SCRIPT = """<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("carc-theme-btn");
+  if (!btn || !window.carcSetTheme) return;
+  function dark() { return root.getAttribute("data-theme") === "dark"; }
+  function sync() {
+    var label = dark() ? "Switch to day theme" : "Switch to night theme";
+    btn.setAttribute("aria-label", label); btn.title = label;
+  }
+  sync();
+  new MutationObserver(sync).observe(root, {attributes: true, attributeFilter: ["data-theme"]});
+  btn.addEventListener("click", function () { window.carcSetTheme(dark() ? "light" : "dark"); });
+})();
+</script>"""
+
+
 PAGE_CSS = """<style>
 :root { --pg-bg:#ffffff; --pg-fg:#3a3a3a; --pg-muted:#63666a; --pg-card:#faf8f4;
   --pg-border:#dddddd; --pg-link:#ba0c2f; --pg-strip:#f4f2ee; }
@@ -271,11 +357,6 @@ html[data-theme="dark"] .carc-lockup-night { display: inline; }
 #nav { background: var(--pg-strip); }
 #breadcrumbs .breadcrumb a { color: var(--pg-link); }
 #breadcrumbs .breadcrumb .active { color: var(--pg-muted); }
-.carc-theme-li { float: right; }
-#carc-theme-btn { border: none; background: transparent; color: var(--pg-link);
-  font-size: 1.35em; line-height: 1; padding: .15em .35em; margin: .3em 0;
-  cursor: pointer; transition: transform .15s; }
-#carc-theme-btn:hover { transform: scale(1.25) rotate(-12deg); }
 #carc-content { padding: 1.6em 0 3em; }
 #carc-content .col-content { max-width: 62em; }
 #carc-content img { max-width: 100%; height: auto; }
@@ -343,7 +424,6 @@ html[data-theme="dark"] #nav .carc-search-form:focus-within { box-shadow: 0 0 0 
   #nav ul.carc-sections li a { padding-left: .65em; padding-right: .65em; }
   #nav .carc-search-input { width: 8em; }
 }
-#nav ul.carc-utilities li.carc-theme-li { float: none; }
 #nav ul.carc-sections li.carc-dropdown { position: relative; }
 #nav ul.carc-sections li.carc-dropdown .dropdown-menu { min-width: 14em; padding: .35em 0; text-align: left; }
 #nav ul.carc-sections li.carc-dropdown .dropdown-menu li { display: block; }
@@ -381,13 +461,14 @@ TEMPLATE = """<!DOCTYPE html>
 <link rel="stylesheet" href="https://webcore.unm.edu/v2/fonts/unm-fonts.css">
 <link rel="stylesheet" href="https://webcore.unm.edu/v2/css/unm-styles.min.css">
 {css}
+{theme_head}
 </head>
 <body>
 {gtm_body}
 <a class="sr-only sr-only-focusable skip2content" href="#carc-content">Skip to main content</a>
 <div id="page">
 {navbar}
-<div aria-label="Center for Advanced Research Computing" id="carc-masthead" role="banner"><div class="container"><a href="{rel_root}"><h1 class="carc-lockup"><img class="carc-lockup-day" src="{rel_root}assets/carc-lockup.png" alt="UNM Center for Advanced Research Computing"><img class="carc-lockup-night" src="{rel_root}assets/carc-lockup-dark.png" alt="" aria-hidden="true"></h1></a></div></div>
+<div aria-label="Center for Advanced Research Computing" id="carc-masthead" role="banner"><div class="container"><a href="{rel_root}"><h1 class="carc-lockup"><img class="carc-lockup-day" src="{rel_root}assets/carc-lockup.png" alt="UNM Center for Advanced Research Computing"><img class="carc-lockup-night" src="{rel_root}assets/carc-lockup-dark.png" alt="" aria-hidden="true"></h1></a>{theme_button}</div></div>
 <div id="nav"><div class="container"><ul aria-label="Primary navigation" class="carc-sections carc-primary">
 {primary_navitems}
 </ul><ul aria-label="User actions" class="carc-sections carc-utilities">
@@ -404,28 +485,8 @@ TEMPLATE = """<!DOCTYPE html>
 <div id="totop"><span class="fa fa-arrow-circle-up"></span></div>
 {panel}
 <script src="https://webcore.unm.edu/v2/js/unm-scripts.min.js"></script>
+{theme_script}
 <script>
-(function () {{
-  var KEY = "carc-theme", root = document.documentElement, saved = null;
-  try {{ saved = localStorage.getItem(KEY); }} catch (e) {{}}
-  if (saved) root.setAttribute("data-theme", saved);
-  var btn = document.getElementById("carc-theme-btn");
-  function isDark() {{
-    var d = root.getAttribute("data-theme");
-    if (d) return d === "dark";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }}
-  function label() {{ if (btn) btn.textContent = isDark() ? "☀" : "☾"; }}
-  if (btn) {{
-    label();
-    btn.addEventListener("click", function () {{
-      var next = isDark() ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try {{ localStorage.setItem(KEY, next); }} catch (e) {{}}
-      label();
-    }});
-  }}
-}})();
 (function () {{
   var blocks = document.querySelectorAll("#carc-content pre");
   if (!blocks.length) return;
@@ -509,7 +570,6 @@ def nav_items(rel_root: str, active: str) -> tuple[str, str]:
         '<li><a href="https://nmdid.unm.edu/" target="_blank" rel="noopener">The New Mexico Decedent Image Database <span aria-hidden="true">↗</span></a></li></ul></li>',
         f'<li><a href="{rel_root}as-support/">A&amp;S Support</a></li>',
         '<li class="carc-search-li"><form class="carc-search-form" action="https://search.unm.edu/search" method="get" onsubmit="this.elements.q.value=\'site:carc.unm.edu \'+this.querySelector(\'.carc-search-input\').value"><input class="carc-search-input" type="search" aria-label="Search the CARC website" placeholder="Search CARC"><input type="hidden" name="q" value=""><button class="carc-search-submit" type="submit" aria-label="Submit search"><span class="fa fa-search" aria-hidden="true"></span></button></form></li>',
-        '<li class="carc-theme-li"><button id="carc-theme-btn" type="button" aria-label="Toggle day / night theme" title="Toggle day / night theme">☾</button></li>',
     ]
     return "\n".join(primary), "\n".join(utilities)
 
@@ -571,6 +631,9 @@ def main():
             rel_root=rel_root,
             okf=okf_meta(fm),
             css=PAGE_CSS,
+            theme_head=THEME_HEAD,
+            theme_button=THEME_BUTTON,
+            theme_script=THEME_SCRIPT,
             navbar=NAVBAR,
             primary_navitems=primary_navitems,
             utility_navitems=utility_navitems,
@@ -595,6 +658,11 @@ def main():
     home = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     home = home.replace("https://unm-carc.github.io/", base)
     home = home.replace("<!-- NEWS_TICKER -->", ticker_html(DOCS))
+    for marker, snippet in (("<!-- THEME_HEAD -->", THEME_HEAD), ("<!-- THEME_BUTTON -->", THEME_BUTTON),
+                            ("<!-- THEME_SCRIPT -->", THEME_SCRIPT)):
+        if marker not in home:
+            raise SystemExit(f"web/index.html is missing the {marker} marker")
+        home = home.replace(marker, snippet, 1)
     if ga4_id():
         home = home.replace("<!-- Google Tag Manager", ga4_head(ga4_id()) + "\n<!-- Google Tag Manager", 1)
     (SITE / "index.html").write_text(home, encoding="utf-8")

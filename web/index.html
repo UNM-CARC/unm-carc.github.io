@@ -200,8 +200,6 @@ html[data-theme="dark"] .carc-lockup-night { display: inline; }
 }
 @media (max-width: 600px) { #carc-masthead img { height: 42px; } }
 
-/* nav theme toggle (shared with interior pages) */
-#gg-theme-li { float: right; }
 /* section nav: identical styling to the interior pages (carc-sections) */
 #nav { background: #f4f2ee; }
 #nav ul.carc-sections { margin: 0; padding: 0; list-style: none; }
@@ -233,7 +231,6 @@ html[data-theme="dark"] .carc-lockup-night { display: inline; }
   #nav ul.carc-sections li a { padding-left: .65em; padding-right: .65em; }
   #nav .carc-search-input { width: 8em; }
 }
-#nav ul.carc-utilities #gg-theme-li { float: none; }
 #nav ul.carc-sections li.carc-dropdown { position: relative; }
 #nav ul.carc-sections li.carc-dropdown .dropdown-menu { min-width: 14em; padding: .35em 0; text-align: left; }
 #nav ul.carc-sections li.carc-dropdown .dropdown-menu li { display: block; }
@@ -243,7 +240,6 @@ html[data-theme="dark"] #nav ul.carc-sections li a { color: #4fd3e0; }
 html[data-theme="dark"] #nav ul.carc-sections li a:hover { background: #ba0c2f; color: #fff; }
 html[data-theme="dark"] #nav ul.carc-sections li button.carc-nav-toggle { color: #4fd3e0; }
 html[data-theme="dark"] #nav ul.carc-sections li.carc-dropdown .dropdown-menu { background-color: #10131a !important; border-color: #27313c !important; }
-html[data-theme="dark"] #gg-theme-btn { color: #4fd3e0; }
 html[data-theme="dark"] #nav .carc-search-form { border-color: #4fd3e0; background: #1c1f28; }
 html[data-theme="dark"] #nav .carc-search-form:focus-within { box-shadow: 0 0 0 2px rgba(79,211,224,.25); }
 html[data-theme="dark"] #nav .carc-search-input { color: #4fd3e0; }
@@ -255,7 +251,6 @@ html[data-theme="dark"] #nav .carc-search-submit:hover, html[data-theme="dark"] 
   html:not([data-theme="light"]) #nav ul.carc-sections li a { color: #4fd3e0; }
   html:not([data-theme="light"]) #nav ul.carc-sections li a:hover { background: #ba0c2f; color: #fff; }
   html:not([data-theme="light"]) #nav ul.carc-sections li.carc-dropdown .dropdown-menu { background-color: #10131a !important; border-color: #27313c !important; }
-  html:not([data-theme="light"]) #gg-theme-btn { color: #4fd3e0; }
   html:not([data-theme="light"]) #nav .carc-search-form { border-color: #4fd3e0; background: #1c1f28; }
   html:not([data-theme="light"]) #nav .carc-search-form:focus-within { box-shadow: 0 0 0 2px rgba(79,211,224,.25); }
   html:not([data-theme="light"]) #nav .carc-search-input { color: #4fd3e0; }
@@ -263,10 +258,6 @@ html[data-theme="dark"] #nav .carc-search-submit:hover, html[data-theme="dark"] 
   html:not([data-theme="light"]) #nav .carc-search-submit { color: #4fd3e0; }
   html:not([data-theme="light"]) #nav .carc-search-submit:hover, html:not([data-theme="light"]) #nav .carc-search-submit:focus { background: #4fd3e0; color: #10131a; }
 }
-#gg-theme-btn { border: none; background: transparent; color: #ba0c2f;
-  font-size: 1.35em; line-height: 1; padding: .15em .35em; margin: .18em 0;
-  cursor: pointer; transition: transform .15s; }
-#gg-theme-btn:hover { transform: scale(1.25) rotate(-12deg); }
 
 /* UNM dept footer: neutralize the scraped fixed-width table (mobile overflow) */
 #footer table { width: 100% !important; height: auto !important; }
@@ -292,6 +283,7 @@ body.gg-daybody .gg-gpu-ctl button:focus-visible { outline-color: var(--turq); }
   .gg-panel { margin: 0 1rem; }
 }
 </style>
+<!-- THEME_HEAD -->
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -304,7 +296,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ============ UNM Cascade standard header (retained verbatim) ============ -->
 <div aria-label="header navigation" class="navbar navbar-unm" role="navigation"><div class="container"><a class="navbar-brand" href="https://www.unm.edu">The University of New Mexico</a><form action="//search.unm.edu/search" class="pull-right" id="unm_search_form" method="get"><div class="input-append search-query"><input accesskey="4" id="unm_search_form_q" maxlength="255" name="q" placeholder="Search" title="input search query here" type="text"><button accesskey="s" class="btn" id="unm_search_for_submit" name="submit" title="submit search" type="submit">  <span class="fa fa-search"></span> </button></div></form><ul class="nav navbar-nav navbar-right hidden-xs" id="toolbar-nav"><li><a href="https://directory.unm.edu/departments/" title="UNM A to Z">UNM A-Z</a></li><li><a href="https://my.unm.edu" title="myUNM">myUNM</a></li><li><a href="https://directory.unm.edu" title="Directory">Directory</a></li><li class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">Help </a><ul class="dropdown-menu"><li><a href="https://student.unm.edu/student-support.html" title="Student Support">Student Support</a></li><li><a href="https://studentinfo.unm.edu" title="StudentInfo">StudentInfo</a></li><li><a href="https://fastinfo.unm.edu" title="FastInfo">FastInfo</a></li></ul></li><li class="unm_panel_open hidden-sm"><a href="#unm_panel">more <span class="caret"></span></a></li></ul></div></div>
 
-<div aria-label="Center for Advanced Research Computing" id="carc-masthead" role="banner"><div class="container"><a href="https://unm-carc.github.io/"><h1 class="carc-lockup"><img class="carc-lockup-day" src="assets/carc-lockup.png" alt="UNM Center for Advanced Research Computing"><img class="carc-lockup-night" src="assets/carc-lockup-dark.png" alt="" aria-hidden="true"></h1></a></div></div>
+<div aria-label="Center for Advanced Research Computing" id="carc-masthead" role="banner"><div class="container"><a href="https://unm-carc.github.io/"><h1 class="carc-lockup"><img class="carc-lockup-day" src="assets/carc-lockup.png" alt="UNM Center for Advanced Research Computing"><img class="carc-lockup-night" src="assets/carc-lockup-dark.png" alt="" aria-hidden="true"></h1></a><!-- THEME_BUTTON --></div></div>
 
 <!-- department navigation (site sections) -->
 <div id="nav"><div class="container"><ul aria-label="Primary navigation" class="carc-sections carc-primary">
@@ -319,7 +311,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <li class="dropdown carc-dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Research Platforms <span class="caret"></span></a><ul class="dropdown-menu"><li><a href="https://access-ci.org/" target="_blank" rel="noopener">ACCESS-CI <span aria-hidden="true">↗</span></a></li><li><a href="https://docs.jetstream-cloud.org/" target="_blank" rel="noopener">Jetstream2 <span aria-hidden="true">↗</span></a></li><li><a href="https://cyverse.org/" target="_blank" rel="noopener">CyVerse <span aria-hidden="true">↗</span></a></li><li><a href="https://mesa.cyverse.org/" target="_blank" rel="noopener">MESA <span aria-hidden="true">↗</span></a></li><li><a href="https://nmdid.unm.edu/" target="_blank" rel="noopener">The New Mexico Decedent Image Database <span aria-hidden="true">↗</span></a></li></ul></li>
   <li><a href="as-support/">A&amp;S Support</a></li>
   <li class="carc-search-li"><form class="carc-search-form" action="https://search.unm.edu/search" method="get" onsubmit="this.elements.q.value='site:carc.unm.edu '+this.querySelector('.carc-search-input').value"><input class="carc-search-input" type="search" aria-label="Search the CARC website" placeholder="Search CARC"><input type="hidden" name="q" value=""><button class="carc-search-submit" type="submit" aria-label="Submit search"><span class="fa fa-search" aria-hidden="true"></span></button></form></li>
-  <li id="gg-theme-li"><button id="gg-theme-btn" type="button" aria-label="Toggle day / night theme" title="Toggle day / night theme">☾</button></li>
 </ul></div></div>
 <main id="gg-main">
 <!-- NEWS_TICKER -->
@@ -735,6 +726,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div></div></div>
 
 <script src="https://webcore.unm.edu/v2/js/unm-scripts.min.js"></script>
+<!-- THEME_SCRIPT -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 (function () {
@@ -1027,34 +1019,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     hawk.attr("transform", "translate(760,260)");
   }
 
-  // ---- theme plumbing (shared carc-theme key with the interior pages) ----
-  var themeKey = "carc-theme", rootEl = document.documentElement;
-  try { var savedT = localStorage.getItem(themeKey); if (savedT) rootEl.setAttribute("data-theme", savedT); } catch (e) {}
-  var sysDark = window.matchMedia("(prefers-color-scheme: dark)");
-  function heroDark() {
-    var d = rootEl.getAttribute("data-theme");
-    if (d) return d === "dark";
-    return sysDark.matches;
-  }
-  var themeBtn = document.getElementById("gg-theme-btn");
+  // ---- theme: <head> sets data-theme on <html> (browser setting or the toggle); follow it ----
+  var rootEl = document.documentElement;
   function applyHero() {
-    var isDay = !heroDark();
+    var isDay = rootEl.getAttribute("data-theme") !== "dark";
     svg.node().classList.toggle("gg-day", isDay);
     document.body.classList.toggle("gg-daybody", isDay);
     d3.select("#gg-night-layer").style("display", isDay ? "none" : null);
     day.style("display", isDay ? null : "none");
-    if (themeBtn) themeBtn.textContent = isDay ? "☾" : "☀";
   }
   applyHero();
-  if (sysDark.addEventListener) sysDark.addEventListener("change", applyHero);
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var next = heroDark() ? "light" : "dark";
-      rootEl.setAttribute("data-theme", next);
-      try { localStorage.setItem(themeKey, next); } catch (e) {}
-      applyHero();
-    });
-  }
+  new MutationObserver(applyHero).observe(rootEl, {attributes: true, attributeFilter: ["data-theme"]});
 })();
 </script>
 <!-- WebGPU hero: progressive enhancement over the SVG/D3 scene above. Loads after the page
