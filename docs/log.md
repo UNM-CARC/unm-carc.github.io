@@ -1,5 +1,9 @@
 # Website update log
 
+## 2026-12-17
+
+* **Navigation**: Added [Long Wavelength Array Data Archive](http://lda10g.alliance.unm.edu/){target=_blank} to the **Research Platforms** menu.
+
 ## 2026-12-03
 
 * **Day/night theme**: Moved the theme toggle out of the navigation bar to the upper-right corner of the masthead, as a labelled **Night** / **Day** button. The site now follows the browser's light or dark setting again. A click on the toggle overrides that setting only until the browser setting next changes, and an earlier saved choice no longer pins the site to one theme. The theme is applied before the page draws, so pages no longer flash the wrong colors.
