@@ -4642,6 +4642,42 @@ make meaningful contributions in their fields.
 
 ![Figure from the molecular modeling thesis](/assets/molecular-modeling-figure.png)
 
+---8<--- https://carc.unm.edu/news/new-mexico-quantum-applications-center/
+
+---
+title: "CARC to collaborate on the New Mexico Quantum Applications Center"
+description: "UNM's Center for Advanced Research Computing will work with Lobo Catalyst and the Quantum New Mexico Institute to help bring a next-generation quantum computing center to Albuquerque."
+type: News
+tags:
+  - News
+  - Quantum computing
+  - Partnerships
+date: "2026-12-21"
+generated:
+  by: "human:mrosales"
+  at: "2026-12-21T00:00:00Z"
+---
+
+# CARC to collaborate on the New Mexico Quantum Applications Center
+
+<p class="carc-byline">By Mariah Rosales · December 21, 2026</p>
+
+The University of New Mexico's Center for Advanced Research Computing (CARC) will collaborate on the development of the New Mexico Quantum Applications Center. The State of New Mexico, UNM and Microsoft announced the new center in Albuquerque on December 14, 2026.
+
+The center is scheduled to open by May 2027. It will bring together university researchers, national laboratories and industry experts to explore real-world applications of quantum computing.
+
+Lobo Catalyst, a newly formed nonprofit affiliated with UNM, will oversee the center's infrastructure. It will select a quantum hardware provider through a competitive request for proposals and acquire the center's next-generation, fault-tolerant quantum computer. Microsoft will serve as the center's foundational software provider.
+
+Lobo Catalyst intends to collaborate with UNM's Quantum New Mexico Institute (QNM-I) and CARC to procure and operate the new facility. QNM-I is a joint research institute of UNM, Sandia National Laboratories and Los Alamos National Laboratory, and it provides the academic and research foundation for the center.
+
+The center's goal is to secure access to a 50-logical-qubit system and deliver a system capable of scaling beyond 100 logical qubits by 2028. The project is supported by $42.5 million in state funding from Economic Development New Mexico, distributed through UNM and Lobo Catalyst.
+
+For CARC, the collaboration builds on its work providing high-performance computing resources and support to researchers across UNM. Together, the partners aim to bring a state-of-the-art quantum computing platform to New Mexico, accelerate research and innovation, develop the state's quantum workforce, and grow the New Mexico quantum ecosystem.
+
+CARC is honored to contribute to the development of the New Mexico Quantum Applications Center and looks forward to supporting the researchers and students who will use it.
+
+For additional details, read the [UNM Newsroom article](https://news.unm.edu/news/state-announces-unm-microsoft-collaboration-to-advance-quantum-computing-in-new-mexico){target=_blank} and visit the [Lobo Catalyst website](https://lobocatalyst.org/#partners){target=_blank}.
+
 ---8<--- https://carc.unm.edu/news/nsf-hardware-ruskai/
 
 ---
@@ -7221,11 +7257,17 @@ Albuquerque NM 87106
 
 # Website update log
 
+## 2026-12-21
+
+* **News**: Added Mariah Rosales's article on CARC's collaboration on the New Mexico Quantum Applications Center.
+
 ## 2026-12-17
 
 * **Navigation**: Added [Long Wavelength Array Data Archive](http://lda10g.alliance.unm.edu/){target=_blank} to the **Research Platforms** menu.
 
 ## 2026-12-03
+
+* **Day/night theme**: Moved the theme toggle out of the navigation bar to the upper-right corner of the masthead, as a labelled **Night** / **Day** button. The site now follows the browser's light or dark setting again. A click on the toggle overrides that setting only until the browser setting next changes, and an earlier saved choice no longer pins the site to one theme. The theme is applied before the page draws, so pages no longer flash the wrong colors.
 
 * **Homepage**: Rebuilt the Route 66 hero as a live 3D scene in WebGPU (three.js, with automatic WebGL2 fallback). It has the neon CARC sign, a sky with one star for every CPU core, mesas modelled on Enchanted Mesa, junipers, and Lobo and Sparky's turquoise 1959 Cadillac Eldorado sliding into a broadside stop and turning around. Daytime follows the seasons. The scene loads after the page, follows the day/night toggle, pauses off screen, and has Pause and season buttons. Visitors who save data, or whose browsers lack WebGPU and WebGL2, keep the existing SVG hero.
 

@@ -1,5 +1,9 @@
 # Website update log
 
+## 2026-12-21
+
+* **News**: Added Mariah Rosales's article on CARC's collaboration on the New Mexico Quantum Applications Center.
+
 ## 2026-12-17
 
 * **Navigation**: Added [Long Wavelength Array Data Archive](http://lda10g.alliance.unm.edu/){target=_blank} to the **Research Platforms** menu.

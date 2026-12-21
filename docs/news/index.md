@@ -2,6 +2,7 @@
 
 Announcements and stories from the CARC community.
 
+* [CARC to collaborate on the New Mexico Quantum Applications Center](new-mexico-quantum-applications-center.md) - CARC will work with Lobo Catalyst and the Quantum New Mexico Institute to help bring a quantum computing center to Albuquerque.
 * [CARC team provides research computing support across UNM Arts and Sciences](arts-sciences-research-computing-support.md) - CARC staff support research servers and technical systems for departments across UNM Arts and Sciences.
 * [CARC welcomes Tyson Swetnam as new director](welcome-director-swetnam.md) - Tyson Swetnam joins CARC as director, bringing experience in environmental research, data science, and research computing.
 * [UNM purchases university-wide Globus license](globus-university-license.md) - Securely transfer and share large research datasets, with a walkthrough for CARC users.
