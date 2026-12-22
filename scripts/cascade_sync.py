@@ -2,8 +2,8 @@
 """Publish the built site into Cascade CMS through its REST API.
 
 carc.unm.edu is served from an Apache document root that only Cascade can reach
-(port 22 on the host is firewalled from off-campus, so CI cannot rsync). Cascade
-itself is publicly reachable, so this tool pushes the built tree into Cascade's
+(port 22 on the host is firewalled from off-campus, so CI cannot rsync). This tool
+pushes the built tree into Cascade's
 asset tree and lets Cascade publish it by SFTP. Cascade becomes a conduit nobody
 edits; every content change flows from the repo.
 
@@ -23,6 +23,8 @@ the local build.
     cascade_sync.py tombstone _publish-test.txt
 
 Stdlib only. Key: $CASCADE_API_KEY, else ~/.cascade/api_key.
+Needs the UNM network or VPN; exits 4, without sending the key, when the Cascade
+API is not reachable.
 """
 
 from __future__ import annotations
@@ -88,6 +90,35 @@ def log(msg: str) -> None:
 
 class CascadeError(RuntimeError):
     pass
+
+
+EXIT_UNREACHABLE = 4
+
+
+def unreachable_reason(timeout: float = 20) -> str | None:
+    """Why the Cascade API can't be used from this network, or None if it can.
+
+    Since December 2026, cascade.unm.edu resolves off campus to a different web
+    server that answers 404 to every API path; only campus/VPN DNS gives the real
+    Cascade. This asks without the API key, so the key is never sent to a host
+    that is not Cascade. Unauthenticated, Cascade still answers in JSON.
+    """
+    try:
+        with urllib.request.urlopen(f"{API}/read", timeout=timeout) as r:
+            raw = r.read()
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        status = f"HTTP {e.code}"
+    except OSError as e:  # URLError and timeouts included
+        return f"{type(e).__name__}: {e}"
+    else:
+        status = f"HTTP {r.status}"
+    try:
+        if "success" in json.loads(raw):
+            return None
+    except (ValueError, TypeError):
+        pass
+    return f"{status}, but the answer is not from the Cascade API"
 
 
 class Cascade:
@@ -1075,6 +1106,13 @@ def main() -> int:
     args = ap.parse_args()
     if args.cmd == "retire-page":
         args.path = args.paths[0]
+
+    reason = unreachable_reason()
+    if reason:
+        print(f"error: cannot reach the Cascade API at {API} ({reason}).\n"
+              "It answers only on the UNM network: connect to the VPN and try again.",
+              file=sys.stderr)
+        return EXIT_UNREACHABLE
 
     cx = Cascade(load_key(args.key_file), pace=args.pace)
     man = Manifest(cx, args.prefix.strip("/"), store=args.manifest_store)

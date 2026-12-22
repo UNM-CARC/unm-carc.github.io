@@ -26,20 +26,31 @@ push to main
        ├─ okf-conformance   OKF validation + no hotlinked legacy assets
        ├─ build             render, agent surface, .htaccess  -> site/
        ├─ deploy-pages      staging mirror at unm-carc.github.io
-       └─ publish-cascade   scripts/cascade_sync.py -> Cascade CMS -> SFTP -> carc.unm.edu
+       └─ publish-cascade   skipped with a warning: GitHub cannot reach Cascade (see below)
+
+someone on the UNM VPN
+  └─ scripts/cascade_sync.py -> Cascade CMS -> SFTP -> carc.unm.edu
 ```
 
-The UNM web host that serves `carc.unm.edu` accepts SFTP only from campus,
-so GitHub's runners cannot reach it. Cascade CMS can, and its REST API is
-public: `scripts/cascade_sync.py` pushes the built tree into the Cascade site
-`carc.unm.edu V2` and Cascade publishes it. **Cascade is a conduit, not an
+> **A push to `main` does not update carc.unm.edu by itself.** Since
+> 2026-12-03 the Cascade API answers only on the UNM network, so GitHub Actions
+> can build the site but not publish it. After merging, someone on the VPN has
+> to [publish the build](#publishing-from-the-unm-network). The staging mirror
+> still updates automatically.
+
+The UNM web host that serves `carc.unm.edu` accepts SFTP only from campus.
+Cascade CMS can reach it, so `scripts/cascade_sync.py` pushes the built tree
+into the Cascade site `carc.unm.edu V2` and Cascade publishes it. **Cascade is a conduit, not an
 editing surface — anything changed there by hand is overwritten by the next
 publish.**
 
-- `publish-cascade` runs on every push to `main` while the repository
+- `publish-cascade` still runs on every push to `main` while the repository
   variable `CASCADE_SYNC_ENABLED` is `true`, and on demand from the Actions
-  tab (`mode: plan` is a dry run). It uses the `CASCADE_API_KEY` secret in
-  the `unm-production` environment.
+  tab (`mode: plan` is a dry run). It first checks, without sending the API
+  key, that it is talking to Cascade. If not, it warns, publishes nothing and
+  passes; a green check is therefore **not** proof of publication. If UNM makes
+  the API reachable from GitHub again, publishing resumes with no change here.
+  It uses the `CASCADE_API_KEY` secret in the `unm-production` environment.
 - Ownership is a manifest stored in Cascade (`/_carc-sync/manifest-root.json`,
   unpublished). The tool creates and edits what the build produces, deletes
   only assets it owns that the build no longer produces, never writes under
@@ -53,6 +64,30 @@ publish.**
   still worth keeping has been ported into this repository (see
   `migration/legacy-paths.txt` for the inventory and `docs/log.md` for
   progress). Unpublishing it would remove ~150 pages and ~400 images at once.
+
+## Publishing from the UNM network
+
+You need the VPN, the [GitHub CLI](https://cli.github.com/), and a Cascade API
+key in `~/.cascade/api_key` (or `$CASCADE_API_KEY`). In a clone of this
+repository, publish the build GitHub Actions made from the latest `main`:
+
+```bash
+run=$(gh run list --workflow docs.yml --branch main --limit 20 --json databaseId,event \
+  -q 'map(select(.event != "pull_request"))[0].databaseId')
+gh run watch "$run"                        # wait for the build to finish
+dir=$(mktemp -d)
+gh run download "$run" -n site -D "$dir"
+python3 scripts/cascade_sync.py plan --site "$dir"     # what would change
+python3 scripts/cascade_sync.py sync --site "$dir" --publish changed --verify-live
+```
+
+Publish the Actions build rather than a local one: a different version of the
+`markdown` package can render pages differently, and publishing an out-of-date
+checkout would undo newer pages. Builds are kept for 7 days; after that, re-run
+the workflow on `main`. Only one person should publish at a time.
+
+If the tool says it cannot reach the Cascade API, the VPN is not connected, or
+the computer is not using UNM's DNS.
 
 ## Building locally
 
@@ -70,10 +105,6 @@ python3 -m http.server 8080 -d site           # preview at localhost:8080
 `CARC_SITE_URL=https://example.test/` overrides `site_url` in `zensical.toml`
 for a build without a commit (`zensical.toml` is only the `site_url` source;
 Zensical does not render this site).
-
-Publishing from a laptop instead of CI: `python3 scripts/cascade_sync.py plan`
-shows what would change; `sync --publish changed --verify-live` applies it.
-The key is read from `$CASCADE_API_KEY` or `~/.cascade/api_key`.
 
 ## Rendering
 

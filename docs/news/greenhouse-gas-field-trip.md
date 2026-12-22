@@ -79,7 +79,7 @@ advocacy like the Environmental Defense Fund,” Galewsky said.
 “It was exciting to be able to work with students on a problem of genuine
 scientific and societal relevance right here in New Mexico,” he added.
 
-**Photo courtesy of the Earth and Planetary Sciences Department: **Students
+**Photo courtesy of the Earth and Planetary Sciences Department:** Students
 David Atkin, Issac Martinez, and Stephen Sanders discussing soil greenhouse
 gas emissions from soils at Vida Verde Farms, a 5-acre small scale organic
 farm in the Albuquerque North Valley.

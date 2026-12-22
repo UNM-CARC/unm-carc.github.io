@@ -1,5 +1,10 @@
 # Website update log
 
+## 2026-12-22
+
+* **Publishing**: Cascade's API now answers only on the UNM network, so GitHub Actions no longer publishes to carc.unm.edu. The `publish-cascade` job warns and skips instead of failing, and a maintainer publishes each build from the VPN.
+* **Fix**: Corrected stray asterisks in three older news stories that newer versions of the Markdown renderer showed as literal text.
+
 ## 2026-12-21
 
 * **News**: Added Mariah Rosales's article on CARC's collaboration on the New Mexico Quantum Applications Center.

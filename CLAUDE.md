@@ -1,9 +1,62 @@
-# unm-carc.github.io
+# CLAUDE.md
 
-Follow the editing conventions of the UNM-CARC docs repository: https://github.com/UNM-CARC/docs/blob/main/AGENTS.md
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-This repo is the source of https://carc.unm.edu/ and, as the org ROOT Pages site (it must stay named unm-carc.github.io), its staging mirror at https://unm-carc.github.io/. Every content page needs OKF v0.2 frontmatter with a non-empty type; section index.md files carry no frontmatter; log.md is the dated change log. News pages also carry `date:` (YYYY, YYYY-MM or YYYY-MM-DD); the Archive in docs/news/index.md between the `archive:start`/`archive:end` markers is generated from it by scripts/port_legacy_pages.py (`--offline --no-rewrite`), never edited by hand. Stories ported from the old site are described in migration/pages.yml.
+@AGENTS.md
 
-Build order: scripts/okf_validate.py docs, scripts/check_legacy_links.py docs, scripts/gen_llms_txt.py, scripts/build_cascade_site.py, scripts/postbuild_agent_surface.py site, scripts/gen_htaccess.py site. Zensical does not render this site; zensical.toml only supplies site_url (CARC_SITE_URL overrides it).
+AGENTS.md (imported above) holds the content rules shared by all agents; put new content conventions there, not here. README.md covers publishing in detail, and SITE_INSTRUCTIONS.md is the guide for editors working in the GitHub web UI.
 
-Publishing: CI pushes the built site into Cascade CMS through scripts/cascade_sync.py and Cascade publishes it by SFTP; never edit in Cascade. Images go in docs/assets/ and are referenced as /assets/<name> — never hotlink carc.unm.edu. A page's sources[].resource carc.unm.edu URL becomes a 301 to that page automatically. `layout: cards` in frontmatter renders a #### [Title](url) + image + summary list as a card grid.
+## Commands
+
+```bash
+pip install pyyaml markdown
+
+# Checks (there is no linter; these two validators fill that role)
+python3 scripts/okf_validate.py docs
+python3 scripts/check_legacy_links.py docs
+
+# Tests
+python3 -m unittest discover -s tests
+node --test tests/news-ticker.test.cjs
+
+# A single test
+python3 -m unittest tests.test_news_ticker.TickerTests.test_links_and_anchors_resolve
+node --test --test-name-pattern='scheduled window' tests/news-ticker.test.cjs
+
+# Full build and preview
+python3 scripts/gen_llms_txt.py
+python3 scripts/build_cascade_site.py
+python3 scripts/postbuild_agent_surface.py site
+python3 scripts/gen_htaccess.py site
+python3 -m http.server 8080 -d site
+```
+
+- `build_cascade_site.py` deletes `site/` first, so rerun the postbuild and htaccess steps after every build.
+- `gen_llms_txt.py` rewrites the tracked files `docs/llms.txt` and `docs/llms-full.txt`. CI regenerates them too; never edit them by hand.
+- The Python ticker test reads the real `docs/` content, so editing `docs/news/index.md` or `docs/downtime-notices.md` can break it.
+
+## Architecture
+
+**There are two rendering paths**, both in `scripts/build_cascade_site.py`:
+
+- Every `docs/**/*.md` page is converted with python-markdown and wrapped in the `TEMPLATE` string. The chrome (`NAVBAR`, `FOOTER`, `PANEL`) and CSS are string constants in the same script.
+- The homepage is the hand-authored `web/index.html`. The build replaces its `https://unm-carc.github.io/` links with `site_url` and fills the `<!-- NEWS_TICKER -->` and `<!-- THEME_* -->` markers; a missing `THEME_*` marker aborts the build. `docs/index.md` is not the homepage source: it is only served as Markdown at `/index.md`.
+
+Consequences:
+
+- **The navigation menu exists twice**: `nav_items()` in the build script and hardcoded in `web/index.html`. Change both.
+- The day/night theme code exists once, as the `THEME_*` constants in the build script. Do not copy it into `web/index.html`.
+- A new top-level section needs `SECTIONS` and possibly `nav_items()` in the build script, the homepage menu, and `SECTION_ORDER` in `gen_llms_txt.py`. Its folder name must not be in `NEVER_TOUCH` in `cascade_sync.py`.
+- Homepage ticker and hero assets are cache-busted by hand with `?v=YYYYMMDD` in `web/index.html`. Bump the value when you change `news-ticker.js`, `news-ticker.css` or `gg-hero-webgpu.js` in `docs/assets/`.
+
+**`zensical.toml` is mostly dead config.** The scripts read only `site_url` and `ga4_id`; its nav, theme and Markdown extension settings do nothing. The active Markdown extensions are `MD_EXTENSIONS` in the build script.
+
+**Redirects** come from page `sources[].resource` values plus `migration/redirects-extra.yml`. `gen_htaccess.py` fails the build if a target page does not exist, so when you move or delete a page, check for redirects pointing at it.
+
+**Not build steps:** `build_home.py` is superseded and unused. `migrate_assets.py`, `cascade_archive_legacy.py` and `port_legacy_pages.py` are one-time migration tools, apart from the news Archive regeneration described in AGENTS.md. Docstrings that mention `zensical build` are out of date.
+
+## Publishing
+
+A push to `main` deploys the staging mirror. Its `publish-cascade` job cannot reach Cascade from GitHub, so it warns and passes without publishing; production is published from a computer on the UNM VPN (README.md, "Publishing from the UNM network"). If the API becomes reachable from GitHub again, pushes to `main` publish to production automatically. Pull requests only validate and build.
+
+In `cascade_sync.py`, only `plan` (the dry run), `preflight` and `verify` are read-only. Every other subcommand changes the CMS or the live site, so get the user's approval before running one.
