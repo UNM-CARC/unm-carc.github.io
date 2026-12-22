@@ -23,7 +23,7 @@ sources:
 
 A team from The University of New Mexico’s Center for Advanced Research
 Computing traveled to Dallas November 12-16 to participate in
-*[SC18](https://sc18.supercomputing.org/){target=_blank}**: The International
+*[SC18](https://sc18.supercomputing.org/){target=_blank}: The International
 Conference for High Performance Computing, Networking, Storage, and Analysis*.
 The CARC contingent and thousands of other people from all over the world met
 at the event to network with peers, colleagues, and industry leaders. CARC

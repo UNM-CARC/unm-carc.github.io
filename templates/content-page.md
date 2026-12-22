@@ -26,7 +26,8 @@ breaks if you forget: it stays invisible on the published page)
 4. Link the new page from that section's  index.md  so people can find it.
    (Section index.md files carry NO frontmatter — just the heading and list.)
 5. (Optional) Add a dated entry to  docs/log.md .
-6. Commit. GitHub Actions validates and publishes automatically (~2 min).
+6. Commit. GitHub Actions validates it and updates the staging copy (~2 min);
+   a maintainer then publishes it to carc.unm.edu from the UNM VPN.
 
 Full walkthrough: SITE_INSTRUCTIONS.md at the repository root.
 -->

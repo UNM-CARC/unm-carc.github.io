@@ -4,13 +4,18 @@ How to add news articles, edit pages, and keep this site current — **no
 Cascade CMS, no local software required**. Everything on the site is a plain
 Markdown text file in the `docs/` folder of this repository. When a change is
 committed to the `main` branch, GitHub Actions checks it, rebuilds every page
-in the UNM Cascade standard (header, footer, navigation), and publishes it
-to <https://carc.unm.edu/> — live in a few minutes. (A staging copy also
-lands at <https://unm-carc.github.io/>.)
+in the UNM Cascade standard (header, footer, navigation), and updates the
+staging copy at <https://unm-carc.github.io/> within a few minutes.
 
-**Do not edit the site in Cascade CMS any more.** The publishing pipeline
-pushes every page through Cascade automatically, and anything changed there
-by hand is overwritten on the next publish. This repository is the only place
+**The last step to <https://carc.unm.edu/> is currently manual.** Since December
+2026 GitHub cannot reach UNM's Cascade server, so after your change is on `main`
+a maintainer on the UNM VPN has to publish it
+([instructions](README.md#publishing-from-the-unm-network)). Ask one if your
+change is urgent.
+
+**Do not edit the site in Cascade CMS any more.** Every page is
+pushed into Cascade from this repository, and anything changed there by hand
+is overwritten on the next publish. This repository is the only place
 to edit.
 
 You can do all of this in the GitHub web interface in your browser. The
@@ -54,9 +59,9 @@ column. Filenames are lowercase-with-hyphens (`kebab-case.md`).
    and `description` — do not edit inside the markers by hand (it is
    rewritten by `scripts/port_legacy_pages.py --offline --no-rewrite`); the
    hand-written list above the markers is yours to curate.
-6. Watch the **Actions** tab if you like — when the `publish-cascade` job
-   goes green, the article is live at carc.unm.edu (the `deploy-pages` job
-   updates the staging copy).
+6. Watch the **Actions** tab if you like — when the `deploy-pages` job goes
+   green, the article is on the staging copy. A green `publish-cascade` job does
+   **not** mean it is on carc.unm.edu; a maintainer publishes it from the VPN.
 
 ## Edit an existing page
 
@@ -203,9 +208,8 @@ python3 -m http.server 8080 -d site            # browse at http://localhost:8080
 ```
 
 Edit, rebuild, refresh. Commit and push when happy — CI still runs the same
-checks and does the publishing. (Publishing from a laptop is possible with
-`scripts/cascade_sync.py` and a Cascade API key, but the normal route is
-simply pushing to `main`.)
+checks and updates the staging copy. Publishing to carc.unm.edu is a separate
+step; see [the README](README.md#publishing-from-the-unm-network).
 
 ## Stories from the old website
 

@@ -74,6 +74,6 @@ interdisciplinary works.”
 
 To find out more about Nasimi’s work, see [*Engineering student uses
 technology to examine aging
-infrastructure*](https://news.unm.edu/news/engineering-student-uses-technology-to-examine-aging-infrastructure){target=_blank}*,
-*and [*UNM researchers using drones to examine aging
+infrastructure*](https://news.unm.edu/news/engineering-student-uses-technology-to-examine-aging-infrastructure){target=_blank},
+and [*UNM researchers using drones to examine aging
 bridges*](https://www.krqe.com/news/albuquerque-metro/unm-researchers-using-drones-to-examine-aging-bridges/){target=_blank}.

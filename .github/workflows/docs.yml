@@ -92,10 +92,14 @@ jobs:
 
   # Publish into Cascade CMS, which then publishes to carc.unm.edu by SFTP.
   #
-  # GitHub's runners cannot reach the web server directly (port 22 on
-  # cpanel01.unm.edu is firewalled from off-campus), but Cascade's REST API is
-  # public, so the built site is pushed into Cascade's asset tree and Cascade
-  # does the SFTP. See scripts/cascade_sync.py for the ownership rules.
+  # The web server takes SFTP only from campus, so the built site is pushed into
+  # Cascade's asset tree and Cascade does the SFTP. See scripts/cascade_sync.py
+  # for the ownership rules.
+  #
+  # Since 2026-12-03 the Cascade API answers only on the UNM network, so from
+  # GitHub's runners this job publishes NOTHING: it warns and skips, and someone
+  # on the VPN publishes by hand (README.md, "Publishing from the UNM network").
+  # It resumes by itself if UNM makes the API reachable from here again.
   #
   # Manual-only (workflow_dispatch) until the cutover is complete, then gated
   # on the CASCADE_SYNC_ENABLED repository variable. The environment holds
@@ -144,7 +148,26 @@ jobs:
           set -euo pipefail
           # `plan` is a dry run; `sync` creates/edits, publishes changed
           # assets individually, and verifies every one live by SHA-256.
-          python scripts/cascade_sync.py "$MODE" --site site --publish changed --verify-live
+          rc=0
+          python scripts/cascade_sync.py "$MODE" --site site --publish changed --verify-live || rc=$?
+          # 4 = the Cascade API is not reachable from this network
+          if [ "$rc" -eq 4 ]; then
+            echo "::warning title=NOT published to carc.unm.edu::The Cascade API is not reachable from GitHub. Publish this build from the UNM VPN; see the job summary."
+            {
+              echo "### Not published to carc.unm.edu"
+              echo "If a newer run on main exists, publish that one instead: publishing this one would undo it."
+              echo
+              echo "The Cascade API answers only on the UNM network. From a computer on the VPN, in a clone of this repository:"
+              echo '```bash'
+              echo "dir=\$(mktemp -d)"
+              echo "gh run download $GITHUB_RUN_ID -n site -D \"\$dir\""
+              echo "python3 scripts/cascade_sync.py plan --site \"\$dir\""
+              echo "python3 scripts/cascade_sync.py sync --site \"\$dir\" --publish changed --verify-live"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          exit "$rc"
 
       - uses: actions/upload-artifact@v4
         if: always() && steps.check.outputs.configured == 'true'
