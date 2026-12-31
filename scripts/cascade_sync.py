@@ -551,6 +551,18 @@ def file_spec(man: Manifest, cpath: str, b: bytes, publish: bool = True) -> dict
     return spec
 
 
+def hand_edited(inner: dict, entry: dict, digest: str) -> bool:
+    """True if a File in Cascade no longer holds what this tool last wrote there.
+
+    Compares content, not lastModifiedBy: several people publish with this tool, each
+    under their own Cascade account. Content equal to `digest` (what is about to be
+    written) is an interrupted run's edit. An entry without a sha256 was adopted, or its
+    create never read back, so there is nothing to compare and it may be overwritten.
+    """
+    known = entry.get("sha256")
+    return known is not None and sha256(asset_bytes(inner)) not in (known, digest)
+
+
 def do_sync(cx: Cascade, man: Manifest, site: Path, prefix: str, plan: dict,
             publish_mode: str, verify_base: str | None, force: bool) -> int:
     if plan["collisions"] or plan["refused"]:
@@ -559,6 +571,21 @@ def do_sync(cx: Cascade, man: Manifest, site: Path, prefix: str, plan: dict,
     if not man.meta.get("encoding"):
         log("refusing to sync: encoding unknown — run `probe` first")
         return 1
+    # Look for hand edits before writing anything, so a refusal leaves Cascade untouched.
+    if not force:
+        edited = []
+        for rel, digest in plan["edit"]:
+            entry = man.files.get(rel)
+            a = cx.read("file", entry["id"]) if entry else None
+            if a and hand_edited(a["file"], entry, digest):
+                edited.append((cascade_path(prefix, rel), a["file"]))
+        for cpath, inner in edited:
+            log(f"  !! {cpath} was edited by hand in Cascade (last modified by "
+                f"{inner.get('lastModifiedBy')!r}, {inner.get('lastModifiedDate')})")
+        if edited:
+            log("refusing to sync, nothing was changed: move those edits into the repository, "
+                "or use --force to overwrite them")
+            return 1
     files = walk_site(site)
     created_folders: list[str] = []
     journal = CACHE_DIR / f"journal-{prefix or 'root'}-{now().replace(':', '')}.jsonl"
@@ -615,10 +642,9 @@ def do_sync(cx: Cascade, man: Manifest, site: Path, prefix: str, plan: dict,
         entry = man.files.get(rel) or {"id": PROTECTED.get(cpath)}
         a = cx.read("file", entry["id"])
         inner = a["file"]
-        who = inner.get("lastModifiedBy")
-        if (man.meta.get("api_user") and who and who != man.meta["api_user"]
-                and rel in man.files and not force):
-            log(f"  !! {cpath} was last modified by {who!r} in Cascade; refusing (use --force)")
+        if not force and hand_edited(inner, entry, digest):  # edited since the check above
+            log(f"  !! {cpath} was edited by hand in Cascade during this sync; stopping (use --force)")
+            man.save(force_remote=True)
             return 1
         if entry.get("sha256") is None and cpath in PROTECTED and "backup" not in entry:
             entry["backup"] = {k: v for k, v in inner.items() if k in ("text", "data")}
@@ -643,6 +669,11 @@ def do_sync(cx: Cascade, man: Manifest, site: Path, prefix: str, plan: dict,
 
     for rel, fid in plan["republish"]:
         to_publish.append((rel, fid))
+
+    # Share the record before the slow part: if this run is interrupted, the next person's
+    # run must recognize these edits as the tool's and not as hand edits.
+    if plan["create"] or plan["edit"]:
+        man.save(force_remote=True)
 
     # 3. publish
     if publish_mode != "none":
@@ -1096,7 +1127,8 @@ def main() -> int:
     ap.add_argument("--manifest-store", choices=["cascade", "local"], default="cascade")
     ap.add_argument("--key-file", default=None)
     ap.add_argument("--pace", type=float, default=0.2)
-    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--force", action="store_true",
+                    help="sync: overwrite files that were edited by hand in Cascade")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--skip-size-ladder", action="store_true")
     ap.add_argument("--expect-absent", action="append", default=[])
