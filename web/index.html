@@ -31,6 +31,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- three.js for the WebGPU hero (pinned; loaded on demand by the module at the end of the page) -->
 <script type="importmap">
 {"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
   "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
   "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
@@ -262,11 +263,14 @@ html[data-theme="dark"] #nav .carc-search-submit:hover, html[data-theme="dark"] 
 /* UNM dept footer: neutralize the scraped fixed-width table (mobile overflow) */
 #footer table { width: 100% !important; height: auto !important; }
 #footer td { padding-right: 1em; }
-/* ---- WebGPU hero: replaces the SVG scene once three.js is running ---- */
+/* ---- WebGPU hero: replaces the SVG scene. This season's picture shows at once (--gg-day and
+        --gg-night are set beside #gg-gpu); the live scene fades in over it when it is ready. ---- */
 .gg-gpu { display: none; }
-.gg-hero.gg-gpu-on .gg-gpu { display: block; position: relative; width: 100%; height: 74vh; min-height: 540px; background: var(--night); }
-body.gg-daybody .gg-hero.gg-gpu-on .gg-gpu { background: #cfe6dd; }
-.gg-gpu canvas { display: block; width: 100%; height: 100%; }
+.gg-hero.gg-gpu-on .gg-gpu { display: block; position: relative; width: 100%; height: 74vh; min-height: 540px;
+  background: #b9c6cf var(--gg-day) center/cover no-repeat; }
+html[data-theme="dark"] .gg-hero.gg-gpu-on .gg-gpu { background: var(--night) var(--gg-night) center/cover no-repeat; }
+.gg-gpu canvas { display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .9s; }
+.gg-gpu.gg-live canvas { opacity: 1; }
 .gg-hero.gg-gpu-on svg.gg-sky { display: none; }
 .gg-gpu-ctl { position: absolute; top: 14px; left: max(16px, env(safe-area-inset-left, 0px)); z-index: 3; display: flex; gap: 8px; }
 .gg-gpu-ctl[hidden], .gg-gpu-ctl button[hidden] { display: none; }
@@ -275,9 +279,15 @@ body.gg-daybody .gg-hero.gg-gpu-on .gg-gpu { background: #cfe6dd; }
 .gg-gpu-ctl button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 body.gg-daybody .gg-gpu-ctl button { background: rgba(255,250,240,.85); color: #1d1a16; border-color: rgba(0,0,0,.2); }
 body.gg-daybody .gg-gpu-ctl button:focus-visible { outline-color: var(--turq); }
+/* night: a shade behind the copy, so it reads over the mesas and brush */
+@media (min-width: 901px) {
+  html[data-theme="dark"] .gg-hero.gg-gpu-on .gg-overlay { background: linear-gradient(to left, rgba(8,11,20,.78), rgba(8,11,20,.5) 26rem, rgba(8,11,20,0) 52rem); }
+  html[data-theme="dark"] .gg-hero.gg-gpu-on .gg-ctas a.gg-secondary { background: rgba(8,11,20,.62); }
+}
 @media (max-width: 900px) {
   .gg-headline { font-size: 1.9rem; }
-  .gg-hero.gg-gpu-on .gg-gpu { height: 52vh; min-height: 360px; }
+  .gg-hero.gg-gpu-on .gg-gpu,
+  html[data-theme="dark"] .gg-hero.gg-gpu-on .gg-gpu { height: 52vh; min-height: 360px; background-position: 0 center; }
   .gg-overlay { position: static; background: var(--night); padding: 1.4rem 0 2rem; }
   .gg-hero svg.gg-sky { height: 52vh; min-height: 360px; }
   .gg-panel { margin: 0 1rem; }
@@ -599,10 +609,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <use href="#def-bush" class="gg-bush" transform="translate(1564,678) scale(.9)"/>
     </g>
   </svg>
-  <div class="gg-gpu" id="gg-gpu" role="img" aria-label="Animated 3D scene: a neon CARC motel-style sign and an atom under a sky with one star for every CPU core, mesas and junipers along Route 66, and Lobo and Sparky sliding to a stop in a turquoise 1959 Cadillac."></div>
+  <div class="gg-gpu" id="gg-gpu" data-v="20261231" role="img" aria-label="Animated scene on Route 66 outside Albuquerque: a Googie neon CARC sign, mesas and desert plants that change with the seasons, and Lobo and Sparky sliding to a stop in a turquoise 1959 Cadillac Eldorado convertible. At night the sky holds the 6,300 brightest stars, about one for every CPU core."></div>
+  <script>
+  // Pick the picture for today's season (or ?season=winter|spring|summer|fall) before the hero first
+  // paints. Visitors who save data, and browsers without WebGPU or WebGL2, keep the SVG scene above.
+  (function () {
+    var host = document.getElementById("gg-gpu"), names = ["winter", "spring", "summer", "fall"];
+    if ((navigator.connection && navigator.connection.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches) return;
+    if (!("gpu" in navigator) && !("WebGL2RenderingContext" in window)) return;
+    // meteorological seasons for New Mexico: Dec-Feb winter, Mar-May spring, Jun-Aug summer, Sep-Nov fall
+    var season = Math.floor(((new Date().getMonth() + 1) % 12) / 3), asked = names.indexOf((/[?&]season=(\w+)/.exec(location.search) || [])[1]);
+    if (asked >= 0) season = asked;
+    host.dataset.season = season;
+    ["day", "night"].forEach(function (t) {
+      host.style.setProperty("--gg-" + t, 'url("' + new URL("assets/gg-hero/still-" + names[season] + "-" + t + ".webp?v=" + host.dataset.v, document.baseURI) + '")');
+    });
+    host.parentNode.classList.add("gg-gpu-on");
+  })();
+  </script>
   <div class="gg-gpu-ctl" id="gg-gpu-ctl" hidden>
-    <button type="button" id="gg-gpu-season" hidden>Winter</button>
-    <button type="button" id="gg-gpu-motion" aria-pressed="false">Pause</button>
+    <button type="button" id="gg-gpu-season">Winter</button>
+    <button type="button" id="gg-gpu-motion">Pause</button>
   </div>
   <div class="gg-overlay"><div class="container"><div class="gg-panel">
     <p class="gg-kicker">since 1994 on historic Route 66</p>
@@ -1032,24 +1059,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   new MutationObserver(applyHero).observe(rootEl, {attributes: true, attributeFilter: ["data-theme"]});
 })();
 </script>
-<!-- WebGPU hero: progressive enhancement over the SVG/D3 scene above. Loads after the page
-     has painted, skips visitors who ask to save data, and keeps the SVG if anything fails. -->
+<!-- WebGPU hero: once the page has loaded, bring the picture in #gg-gpu to life. About 4 MB, so
+     slow connections keep the picture, as does any browser where the scene fails to start. -->
 <script type="module">
-const hero = document.querySelector(".gg-hero"), host = document.getElementById("gg-gpu"), ctl = document.getElementById("gg-gpu-ctl");
-const conn = navigator.connection;
-const lite = (conn && conn.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches;
-if (hero && host && ctl && !lite && ("gpu" in navigator || "WebGL2RenderingContext" in window)) {
-  const isDark = () => { const d = document.documentElement.getAttribute("data-theme"); return d ? d === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+const hero = document.querySelector(".gg-hero"), host = document.getElementById("gg-gpu"), $ = id => document.getElementById(id);
+const slow = /2g|3g/.test(navigator.connection?.effectiveType ?? "");
+if (hero.classList.contains("gg-gpu-on") && !slow) {
   const go = async () => {
     try {
-      const {startHero} = await import("./assets/gg-hero-webgpu.js?v=20261203");
-      hero.classList.add("gg-gpu-on");
-      await startHero({hero, host, isDark, controls:{motion:document.getElementById("gg-gpu-motion"), season:document.getElementById("gg-gpu-season")}});
-      ctl.hidden = false;
-    } catch (e) {
-      hero.classList.remove("gg-gpu-on"); host.replaceChildren();
-      console.warn("CARC hero: keeping the SVG scene", e);
-    }
+      const {startHero} = await import(`./assets/gg-hero-webgpu.js?v=${host.dataset.v}`);
+      await startHero({hero, host, overlay: hero.querySelector(".gg-overlay"), panel: hero.querySelector(".gg-panel"), season: +host.dataset.season,
+        isDark: () => document.documentElement.getAttribute("data-theme") === "dark",
+        controls: {motion: $("gg-gpu-motion"), season: $("gg-gpu-season")}});
+      $("gg-gpu-ctl").hidden = false;
+    } catch (e) { console.warn("CARC hero: keeping the still picture", e); }
   };
   if (document.readyState === "complete") go(); else addEventListener("load", go, {once:true});
 }

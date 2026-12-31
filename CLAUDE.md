@@ -47,7 +47,8 @@ Consequences:
 - **The navigation menu exists twice**: `nav_items()` in the build script and hardcoded in `web/index.html`. Change both.
 - The day/night theme code exists once, as the `THEME_*` constants in the build script. Do not copy it into `web/index.html`.
 - A new top-level section needs `SECTIONS` and possibly `nav_items()` in the build script, the homepage menu, and `SECTION_ORDER` in `gen_llms_txt.py`. Its folder name must not be in `NEVER_TOUCH` in `cascade_sync.py`.
-- Homepage ticker and hero assets are cache-busted by hand with `?v=YYYYMMDD` in `web/index.html`. Bump the value when you change `news-ticker.js`, `news-ticker.css` or `gg-hero-webgpu.js` in `docs/assets/`.
+- Homepage ticker and hero assets are cache-busted by hand in `web/index.html`. Bump `?v=YYYYMMDD` when you change `news-ticker.js` or `news-ticker.css` in `docs/assets/`. For the hero, bump `data-v` on `#gg-gpu`: that one value reaches `gg-hero-webgpu.js` and every module, picture and data file in `docs/assets/gg-hero/`.
+- The hero has three levels: the live scene, the still picture for the same season and theme (`gg-hero/still-*.webp`, shown first and kept if the scene cannot start), and the SVG scene in `web/index.html` (no WebGPU or WebGL2, or data saving on). If you change how the live scene looks, re-shoot the stills.
 
 **`zensical.toml` is mostly dead config.** The scripts read only `site_url` and `ga4_id`; its nav, theme and Markdown extension settings do nothing. The active Markdown extensions are `MD_EXTENSIONS` in the build script.
 
