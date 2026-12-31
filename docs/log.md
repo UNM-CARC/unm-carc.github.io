@@ -4,6 +4,7 @@
 
 * **Homepage**: Redrew the Route 66 hero to look photographic and true to 1959. The Cadillac is now a fully modelled 1959 Eldorado convertible, the CARC sign is a many-colored Googie sign with glass neon tubing and period lettering, and the mesas, mountains, plants and road are ray-traced or textured. The night sky shows the 6,300 brightest stars where they stand over Albuquerque. Winter, spring, summer and fall each have their own light, plants and weather, by day and by night, and the season button now works at night too. A still picture of the same view appears at once, and the live scene (about 4 MB) fades in after the page has loaded. Slow connections keep the still picture; visitors who save data, or whose browsers lack WebGPU and WebGL2, keep the SVG hero.
 * **Fix**: The news page listed the story about CARC's new director twice, so the homepage ticker repeated it. Removed the older entry; the ticker now shows each story once.
+* **Homepage**: "Latest from CARC" now leads with the New Mexico Quantum Applications Center, in place of the departures and retirements card. That story stays in News.
 
 ## 2026-12-22
 
