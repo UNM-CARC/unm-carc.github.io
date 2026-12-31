@@ -46,7 +46,8 @@ def ticker_html(docs):
     # Only the curated current stories, never the historical archive.
     current = (docs / "news/index.md").read_text(encoding="utf-8").split("<!-- archive:start -->")[0]
     news = []
-    for target in re.findall(r"^\* \[[^\]]+\]\(([^)]+\.md)\)", current, re.M):
+    # dict.fromkeys: a story linked twice on the page is still one headline.
+    for target in dict.fromkeys(re.findall(r"^\* \[[^\]]+\]\(([^)]+\.md)\)", current, re.M)):
         path = docs / "news" / target
         metadata = frontmatter(path)
         if metadata.get("type") != "News":

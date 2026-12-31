@@ -3778,7 +3778,7 @@ advocacy like the Environmental Defense Fund,” Galewsky said.
 “It was exciting to be able to work with students on a problem of genuine
 scientific and societal relevance right here in New Mexico,” he added.
 
-**Photo courtesy of the Earth and Planetary Sciences Department: **Students
+**Photo courtesy of the Earth and Planetary Sciences Department:** Students
 David Atkin, Issac Martinez, and Stephen Sanders discussing soil greenhouse
 gas emissions from soils at Vida Verde Farms, a 5-acre small scale organic
 farm in the Albuquerque North Valley.
@@ -5680,7 +5680,7 @@ sources:
 
 A team from The University of New Mexico’s Center for Advanced Research
 Computing traveled to Dallas November 12-16 to participate in
-*[SC18](https://sc18.supercomputing.org/){target=_blank}**: The International
+*[SC18](https://sc18.supercomputing.org/){target=_blank}: The International
 Conference for High Performance Computing, Networking, Storage, and Analysis*.
 The CARC contingent and thousands of other people from all over the world met
 at the event to network with peers, colleagues, and industry leaders. CARC
@@ -6191,8 +6191,8 @@ interdisciplinary works.”
 
 To find out more about Nasimi’s work, see [*Engineering student uses
 technology to examine aging
-infrastructure*](https://news.unm.edu/news/engineering-student-uses-technology-to-examine-aging-infrastructure){target=_blank}*,
-*and [*UNM researchers using drones to examine aging
+infrastructure*](https://news.unm.edu/news/engineering-student-uses-technology-to-examine-aging-infrastructure){target=_blank},
+and [*UNM researchers using drones to examine aging
 bridges*](https://www.krqe.com/news/albuquerque-metro/unm-researchers-using-drones-to-examine-aging-bridges/){target=_blank}.
 
 ---8<--- https://carc.unm.edu/news/smilab-naval-rotc/
@@ -7256,6 +7256,17 @@ Albuquerque NM 87106
 ---8<--- https://carc.unm.edu/log/
 
 # Website update log
+
+## 2026-12-31
+
+* **Homepage**: Redrew the Route 66 hero to look photographic and true to 1959. The Cadillac is now a fully modelled 1959 Eldorado convertible, the CARC sign is a many-colored Googie sign with glass neon tubing and period lettering, and the mesas, mountains, plants and road are ray-traced or textured. The night sky shows the 6,300 brightest stars where they stand over Albuquerque. Winter, spring, summer and fall each have their own light, plants and weather, by day and by night, and the season button now works at night too. A still picture of the same view appears at once, and the live scene (about 4 MB) fades in after the page has loaded. Slow connections keep the still picture; visitors who save data, or whose browsers lack WebGPU and WebGL2, keep the SVG hero.
+* **Fix**: The news page listed the story about CARC's new director twice, so the homepage ticker repeated it. Removed the older entry; the ticker now shows each story once.
+* **Homepage**: "Latest from CARC" now leads with the New Mexico Quantum Applications Center, in place of the departures and retirements card. That story stays in News.
+
+## 2026-12-22
+
+* **Publishing**: Cascade's API now answers only on the UNM network, so GitHub Actions no longer publishes to carc.unm.edu. The `publish-cascade` job warns and skips instead of failing, and a maintainer publishes each build from the VPN.
+* **Fix**: Corrected stray asterisks in three older news stories that newer versions of the Markdown renderer showed as literal text.
 
 ## 2026-12-21
 
